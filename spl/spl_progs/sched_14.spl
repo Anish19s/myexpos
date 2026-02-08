@@ -1,0 +1,56 @@
+alias currentpid R0;
+alias entry R1;
+alias i R2;
+alias a R3;
+alias count R5;
+alias newpid R4;
+
+currentpid=[SYSTEM_STATUS_TABLE+1];
+entry=PROCESS_TABLE+currentpid*16;
+
+SP=SP+1;
+[SP]=BP;
+
+
+[entry+12]=SP%512;
+[entry+14]=PTBR;
+[entry+15]=PTLR;
+
+i=(currentpid+1)%16;
+
+while (i!=currentpid) do
+    if(([PROCESS_TABLE + i*16 + 4]==READY)||([PROCESS_TABLE + i*16 + 4]==CREATED))then
+	newpid=i;
+    	break;
+	endif;
+     i=(i+1)%16;
+endwhile;
+
+alias new_process_table R8;
+new_process_table = PROCESS_TABLE + newpid * 16;
+
+alias ksp R6;
+alias uap R7;
+
+
+uap=[new_process_table+11];
+ksp=[new_process_table+12];
+
+SP=uap*512+ksp;
+PTBR=[new_process_table+14];
+PTLR=[new_process_table+15];
+
+[SYSTEM_STATUS_TABLE+1]=newpid;
+
+if([new_process_table+4]==CREATED)then
+	[new_process_table+4]=RUNNING;
+	[new_process_table+9]=0;
+	SP=[new_process_table+13];
+	ireturn;
+endif;
+
+[new_process_table+4]=RUNNING;	
+BP=[SP];
+SP=SP-1;
+
+return;
