@@ -1,18 +1,19 @@
-int main(){
-decl
-    int a, b, r,c,d,e;
-enddecl
-begin
-    c=exposcall("Read",-1,a);
-    d=exposcall("Read",-1,b);
+int main()
+{
+    decl
+        int a, b, temp;
+    enddecl
 
-    r=0;
-    while (b != 0) do
-        r = a % b;
-        a = b;
-        b = r;
-    endwhile;
-   e=exposcall("Write",-2,a);
-   return 0;
-end
+    begin
+        temp = exposcall("Read", -1, a);
+        temp = exposcall("Read", -1, b);
+        while ( b != 0 ) do
+            temp = b;
+            b = a % b;
+            a = temp;
+        endwhile;
+
+        temp = exposcall("Write", -2, a);
+        return 0;
+    end
 }

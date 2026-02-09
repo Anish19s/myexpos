@@ -1,3 +1,4 @@
+
 alias currentpid R0;
 alias entry R1;
 alias i R2;
@@ -18,13 +19,17 @@ SP=SP+1;
 
 i=(currentpid+1)%16;
 
-while (i!=currentpid) do
+while (i<16) do
     if(([PROCESS_TABLE + i*16 + 4]==READY)||([PROCESS_TABLE + i*16 + 4]==CREATED))then
 	newpid=i;
     	break;
 	endif;
-     i=(i+1)%16;
+     i=i+1;
 endwhile;
+if(i==16) then
+newpid=0;
+endif;
+
 
 alias new_process_table R8;
 new_process_table = PROCESS_TABLE + newpid * 16;
@@ -41,7 +46,6 @@ PTBR=[new_process_table+14];
 PTLR=[new_process_table+15];
 
 [SYSTEM_STATUS_TABLE+1]=newpid;
-
 if([new_process_table+4]==CREATED)then
 	[new_process_table+4]=RUNNING;
 	[new_process_table+9]=0;
@@ -52,5 +56,4 @@ endif;
 [new_process_table+4]=RUNNING;	
 BP=[SP];
 SP=SP-1;
-
 return;

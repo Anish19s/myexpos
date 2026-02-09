@@ -1,3 +1,4 @@
+breakpoint;
 alias functionNum R1;
 alias currentPID R2;
 
@@ -30,6 +31,6 @@ else
 	multipush(R1,R2,R3);
 	call MOD_5;
 	multipop(R1,R2,R3);
-	[[PTBR+2*(R3/512)]*512+(R3%512)]=[PROCESS_TABLE+currentPID*16+8];
+	[([PTBR+2*(R3/512)]*512)+(R3%512)]=[PROCESS_TABLE+currentPID*16+8];
 	return;
 endif;
