@@ -1,13 +1,12 @@
 int main(){
-	decl
-		str s;
-		int temp;
-	enddecl
-	
-	begin
-		temp=exposcall("Read",-1,s);
-		temp=exposcall("Exec",s);
-		return 0;
-	end
-}
+    decl
+    str a;
+    int t;
+    enddecl
 
+    begin
+    read(a);
+    t=exposcall("Exec",a,1,1);
+    return 0;
+    end
+}

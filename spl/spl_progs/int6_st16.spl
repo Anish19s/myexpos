@@ -1,4 +1,3 @@
-breakpoint;
 alias currentpid R1;
 currentpid=[SYSTEM_STATUS_TABLE+1];
 

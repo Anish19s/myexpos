@@ -31,6 +31,17 @@ else
 	multipush(R1,R2,R3);
 	call MOD_5;
 	multipop(R1,R2,R3);
+	
 	[([PTBR+2*(R3/512)]*512)+(R3%512)]=[PROCESS_TABLE+currentPID*16+8];
+	[TERMINAL_STATUS_TABLE]=0;
+	
+	R3=0;
+	while(R3<16) do
+		if([PROCESS_TABLE+16*currentPID+4]==WAIT_TERMINAL) then
+		[PROCESS_TABLE+16*currentPID+4]=READY;
+		endif;
+		R3=R3+1;
+	endwhile;
+	
 	return;
 endif;
