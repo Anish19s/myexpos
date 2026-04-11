@@ -1,0 +1,13 @@
+int main(){
+decl
+	int a,b;
+	string filename;
+enddecl
+
+begin
+	b=exposcall("Read",-1,filename);
+	b=exposcall("Delete",filename);
+	write(b);
+	return 0;
+end
+}

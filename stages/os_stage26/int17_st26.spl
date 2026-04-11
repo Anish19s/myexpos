@@ -1,0 +1,55 @@
+alias userSP R1;
+userSP=SP;
+
+[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+13]=SP;
+SP=[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+11]*512-1;
+
+alias syscall R3;
+syscall=[[PTBR+2*(userSP-5)/512]*512+(userSP-5)%512];
+
+alias username R4;
+username=[[PTBR+2*(userSP-4)/512]*512+(userSP-4)%512];
+
+alias pw R5;
+pw=[[PTBR+2*(userSP-3)/512]*512+(userSP-3)%512];
+
+if(syscall==INT_LOGIN)then
+	[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+9]=27;
+
+	if([SYSTEM_STATUS_TABLE+1]!=1)then
+		[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-2;
+	else
+		R7=0;
+		while(R7<16)do
+			if([USER_TABLE+R7*2+0]==username)then
+				break;
+			endif;
+			R7=R7+1;
+		endwhile;
+		if(R7>15)then
+			[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-1;
+
+		else
+			encrypt pw;
+			if(pw!=[USER_TABLE+R7*2+1])then
+				[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-1;
+			else
+				[PROCESS_TABLE+2*16+4]=CREATED;		
+				[PROCESS_TABLE+2*16+1]=R7;
+				
+				[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+4]=WAIT_PROCESS;
+				[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+5]=2;
+				
+				[SYSTEM_STATUS_TABLE+0]=R7;
+				
+				multipush(R1,R2);
+				call MOD_5;
+				multipop(R1,R2);
+				[[PTBR + 2 * ((userSP - 1) / 512)] * 512 + ((userSP - 1) % 512)] = 0;
+			endif;
+		endif;
+	endif;
+	[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+9]=0;
+	SP=userSP;
+	ireturn;
+endif;

@@ -1,0 +1,42 @@
+alias userSP R1;
+userSP=SP;
+
+[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+13]=SP;
+SP=[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+11]*512-1;
+
+alias syscall R3;
+syscall=[[PTBR+2*(userSP-5)/512]*512+(userSP-5)%512];
+
+
+
+if(syscall==INT_LOGOUT)then
+	[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+9]=INT_LOGOUT;
+	if([SYSTEM_STATUS_TABLE+1]!=2)then
+		[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-1;
+	else
+		multipush(R1,R2,R3);
+		R1=5;
+		R2=[SYSTEM_STATUS_TABLE+1];
+		call MOD_1;
+		multipop(R1,R2,R3);
+		
+		[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+4]=TERMINATED;
+		
+		R4=[PTBR+2*4];
+		R5=[PTBR+2*8];
+		[R5*512] = [R4*512+1];
+		
+		 [PROCESS_TABLE+2*16+13] = 4096;
+        	 [PROCESS_TABLE+1*16+4]=READY;
+        	 
+        	 [SYSTEM_STATUS_TABLE+0]=0;
+        	 
+        	 
+        	multipush(R1,R2,R3);
+		call MOD_5;
+		multipop(R1,R2,R3);
+	endif;
+	[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+9]=0;
+	SP=userSP;
+	ireturn;
+endif;

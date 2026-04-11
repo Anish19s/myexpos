@@ -1,0 +1,111 @@
+[PROCESS_TABLE +[SYSTEM_STATUS_TABLE+1]*16+9]=5;
+alias userSP R1;
+userSP=SP;
+
+[PROCESS_TABLE+([SYSTEM_STATUS_TABLE+1]*16)+13]=userSP;
+SP=[PROCESS_TABLE+([SYSTEM_STATUS_TABLE+1]*16)+11]*512-1;
+
+alias fd R2;
+alias word R3;
+fd=[[PTBR+2*(userSP-4)/512]*512+(userSP-4)%512];
+word=[[PTBR+2*(userSP-3)/512]*512+(userSP-3)%512];
+
+if (fd== -2)then
+	 multipush(R1,R2,R3);
+	 R1=3;
+	 R2=[SYSTEM_STATUS_TABLE+1];
+	 R3=word;
+	 call MOD_4;
+	 multipop(R1,R2,R3);
+	 SP=userSP;
+	 [PROCESS_TABLE +[SYSTEM_STATUS_TABLE+1]*16+9]=0;
+	 [[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=0;
+
+else
+	 
+	 
+		if(fd<0||fd>7)then
+				[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-1;	 
+		else
+			alias perproc R4;
+			perproc=[PROCESS_TABLE +[SYSTEM_STATUS_TABLE+1]*16+11]*512+496+2*fd;
+			
+			if([perproc+0]!=FILE)then
+				[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-1;
+			else
+				alias filetable R5;
+				filetable=OPEN_FILE_TABLE+4*[perproc+1];
+				
+				alias inodeR3 R6;
+				inodeR3=INODE_TABLE+16*[filetable];
+				
+				if([inodeR3+4]==EXCLUSIVE && [PROCESS_TABLE +[SYSTEM_STATUS_TABLE+1]*16+3]!=[inodeR3+3] && [inodeR3+3]!=1)then
+						[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-3;
+				else
+					 multipush(R1,R2,R3,R4,R5,R6);
+					 R1=4;
+					 R2=[filetable];
+					 R3=[SYSTEM_STATUS_TABLE+1];
+					 call MOD_0;
+					 multipop(R1,R2,R3,R4,R5,R6);
+				
+					if(R0!=0)then
+						[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-1;
+					else
+						if([filetable+2]==MAX_FILE_SIZE)then
+							[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-2;
+							 
+						else
+							if([filetable+2]%512==0 && [inodeR3+2]==[filetable+2]) then
+								multipush(R1,R2,R3,R4,R5,R6);
+								R1=GET_FREE_BLOCK;
+								call MOD_2;
+								multipop(R1,R2,R3,R4,R5,R6);
+								
+								
+								if(R0==-1)then
+									 multipush(R1,R2,R3,R4,R5,R6);
+									 R1=5;
+									 R2=[filetable];
+									 R3=[SYSTEM_STATUS_TABLE+1];
+									 call MOD_0;
+									 multipop(R1,R2,R3,R4,R5,R6);
+									
+									[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-2;
+									SP = userSP;
+									[PROCESS_TABLE + [SYSTEM_STATUS_TABLE + 1] * 16 + 9] = 0;
+									ireturn;
+								else
+									[inodeR3+8+[filetable+2]/512]=R0;
+								endif;
+							endif;
+								multipush(R1,R2,R3,R4,R5,R6);
+								R1=1;
+								R2=[inodeR3+8+[filetable+2]/512];
+								R4=word;
+								R3=[filetable+2]%512;
+								call MOD_3;
+								multipop(R1,R2,R3,R4,R5,R6);
+								
+								if([filetable+2]==[inodeR3+2])then
+									[inodeR3+2]=[inodeR3+2]+1;
+									[ROOT_FILE+[filetable]*8+1]=[ROOT_FILE+[filetable]*8+1]+1;
+								endif;
+								[filetable+2]=[filetable+2]+1;
+								
+								 multipush(R1,R2,R3,R4,R5,R6);
+								 R1=5;
+								 R2=[filetable];
+								 R3=[SYSTEM_STATUS_TABLE+1];
+								 call MOD_0;
+								 multipop(R1,R2,R3,R4,R5,R6);
+								 [[PTBR+2*((userSP-1)/512)]*512+((userSP-1)%512)]=0;
+						endif;
+				endif;
+			endif;
+		   endif;											
+		endif;
+endif;
+SP = userSP;
+[PROCESS_TABLE + [SYSTEM_STATUS_TABLE + 1] * 16 + 9] = 0;
+ireturn;

@@ -1,0 +1,31 @@
+load --os /home/anishseth/myexpos/spl/spl_progs/os_startup.xsm
+load --init /home/anishseth/myexpos/expl/samples/init_21.xsm
+load --shell /home/anishseth/myexpos/expl/samples/shell.xsm
+load --idle /home/anishseth/myexpos/expl/samples/idel.xsm
+load --int=10 /home/anishseth/myexpos/spl/spl_progs/int10_st20.xsm
+load --int=9 /home/anishseth/myexpos/spl/spl_progs/int9_st19.xsm
+load --int=8 /home/anishseth/myexpos/spl/spl_progs/int8_st24.xsm
+load --exhandler /home/anishseth/myexpos/spl/spl_progs/except_st19.xsm
+load --int=4 /home/anishseth/myexpos/spl/spl_progs/int4_st23.xsm
+load --int=5 /home/anishseth/myexpos/spl/spl_progs/int5_st25.xsm
+load --int=7 /home/anishseth/myexpos/spl/spl_progs/int7_st25.xsm
+load --int=6 /home/anishseth/myexpos/spl/spl_progs/int6_st24.xsm
+load --int=11 /home/anishseth/myexpos/spl/spl_progs/int11_st21.xsm
+load --int=12 /home/anishseth/myexpos/spl/spl_progs/int12_st26.xsm
+load --int=13 /home/anishseth/myexpos/spl/spl_progs/int13_st22.xsm
+load --int=14 /home/anishseth/myexpos/spl/spl_progs/int14_st22.xsm
+load --int=15 /home/anishseth/myexpos/spl/spl_progs/int15_st26.xsm
+load --int=16 /home/anishseth/myexpos/spl/spl_progs/int16_st26.xsm
+load --int=17 /home/anishseth/myexpos/spl/spl_progs/int17_st26.xsm
+load --int=disk /home/anishseth/myexpos/spl/spl_progs/disk_st18.xsm
+load --int=console /home/anishseth/myexpos/spl/spl_progs/consolehand_16.xsm
+load --module 0 /home/anishseth/myexpos/spl/spl_progs/mod0_st24.xsm
+load --module 1 /home/anishseth/myexpos/spl/spl_progs/mod1_st25.xsm
+load --module 2 /home/anishseth/myexpos/spl/spl_progs/mod2_st27.xsm
+load --module 3 /home/anishseth/myexpos/spl/spl_progs/mod3_st25.xsm
+load --module 4 /home/anishseth/myexpos/spl/spl_progs/mod4_st23.xsm
+load --module 5 /home/anishseth/myexpos/spl/spl_progs/scheduler.xsm
+load --module 6 /home/anishseth/myexpos/spl/spl_progs/mod6_st27.xsm
+load --module 7 /home/anishseth/myexpos/spl/spl_progs/boot_st27.xsm
+load --int=timer /home/anishseth/myexpos/spl/spl_progs/timer_final.xsm
+load --library /home/anishseth/myexpos/expl/library.lib

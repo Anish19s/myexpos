@@ -1,0 +1,190 @@
+alias userSP R1;
+userSP=SP;
+
+alias ProcessTable R2;
+ProcessTable = PROCESS_TABLE+16*[SYSTEM_STATUS_TABLE+1];
+
+[ProcessTable+13]=SP;
+SP=[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+11]*512-1;
+
+alias syscall R3;
+syscall=[[PTBR+2*(userSP-5)/512]*512+(userSP-5)%512];
+
+alias username R4;
+username=[[PTBR+2*(userSP-4)/512]*512+(userSP-4)%512];
+
+alias pw R5;
+pw=[[PTBR+2*(userSP-3)/512]*512+(userSP-3)%512];
+
+
+alias pid R10;
+pid = [SYSTEM_STATUS_TABLE+1];
+
+alias retadd R11;
+// Address where return value should be written
+retadd = [PTBR + 2*((userSP-1)/512)]*512 + ((userSP-1)%512);
+
+
+if(R3==22)then
+	[ProcessTable+9]=22;
+	
+	if([SYSTEM_STATUS_TABLE]!=1||pid!=2)then
+		[retadd]=-2;
+	else
+		R3=0;
+		R8=-1;
+		while(R3<16)do
+			R7=USER_TABLE+2*R3;
+			if([R7]==username)then
+				R3=-1;
+				break;
+			else
+				if([R7]==-1 && R8==-1)then
+					R8=R3;
+				endif;
+			endif;
+			R3=R3+1;
+		endwhile;
+		
+		if(R3!=-1)then
+			if(R8<16)then
+				encrypt pw;
+				R7=USER_TABLE+2*R8;
+				[R7]=username;
+				[R7+1]=pw;
+				
+				[retadd] = 0;
+			else
+				[retadd]=-3;
+			endif;
+		else
+			[retadd]=-1;
+		endif;
+	endif;
+	[ProcessTable+9]=0;
+	SP=userSP;
+	ireturn;
+endif;
+
+if(R3==23)then
+	[ProcessTable+9]=23;
+	
+	
+	if([SYSTEM_STATUS_TABLE]!=1||pid!=2)then
+		[retadd]=-2;
+	else
+		if(username=="root"||username=="kernel")then
+			[[PTBR+2*(userSP-1)/512]*512+(userSP-1)%512]=-2;
+		else
+			R6=0;
+			while(R6<16)do
+				R7=USER_TABLE+2*R6;
+				if([R7]==username)then
+					break;
+				endif;
+				R6=R6+1;
+			endwhile;
+			
+			if(R6<16)then
+				R5=0;
+				while(R5<MAX_FILE_NUM) do
+				    R7=ROOT_FILE+8*R5;
+				    if([R7+3]==username) then
+				        [retadd]=-3;
+				        [ProcessTable+9]=0;
+				        ireturn;
+				    endif;
+				    R5=R5+1;
+				 endwhile;
+			
+				[USER_TABLE+2*R6+0]=-1;
+				[USER_TABLE+2*R6+1]=-1;
+				
+				[retadd] = 0;
+			else
+				[retadd]=-1;
+			endif;
+		endif;
+	endif;
+	[PROCESS_TABLE+[SYSTEM_STATUS_TABLE+1]*16+9]=0;
+	SP=userSP;
+	ireturn; 
+		        
+endif;
+
+if(R3==24)then
+	[ProcessTable+9]=24;
+	
+
+	
+	if(pid!=2)then
+		[retadd]=-1;
+	else
+		R3=0;
+		while(R3<16)do
+			R7=USER_TABLE+2*R3;
+			if([R7]==username)then
+				break;
+			endif;
+			R3=R3+1;
+		endwhile;
+		
+		if(R3<16)then
+			if(R3!=[ProcessTable+3] && [SYSTEM_STATUS_TABLE]!=1)then
+				[retadd]=-1;
+			else
+				encrypt pw;
+				[USER_TABLE+2*R3+1]=pw;
+				[retadd]=0;
+			endif;
+			
+		else
+			[retadd]=-2;
+		endif;
+		
+	endif;
+	[ProcessTable+9]=0;
+	SP=userSP;
+	ireturn; 
+endif;
+
+if(R1==25)then
+	[ProcessTable+9]=25;
+	
+	
+	if(username<0||username>15)then
+		[retadd]=-1;
+	else
+		R7=USER_TABLE+2*R3;
+		if([R7]==-1)then
+			[retadd]=-1;
+		else
+			[retadd]=[R7];
+		endif;
+	endif;
+	
+	[ProcessTable+9]=0;
+	SP=userSP;
+	ireturn; 
+endif;
+
+if(R3==26)then
+	[ProcessTable+9]=26;
+	R3=0;
+	R4=0;
+		while(R3<16)do
+			R7 = USER_TABLE + 2*R3;
+			if([R7]==username)then
+				[retadd]=R3;
+				R4=-1;
+				break;
+			endif;
+			R3=R3+1;
+		endwhile;
+		if(R3!=-1)then
+			[retadd]=-1;
+		endif;
+		[ProcessTable+9]=0;
+		SP=userSP;
+		ireturn;
+endif;

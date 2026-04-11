@@ -1,59 +1,40 @@
-
-alias currentpid R0;
-alias entry R1;
-alias i R2;
-alias a R3;
-alias count R5;
-alias newpid R4;
-
-currentpid=[SYSTEM_STATUS_TABLE+1];
-entry=PROCESS_TABLE+currentpid*16;
-
+alias CurId R0;
+CurId=[SYSTEM_STATUS_TABLE+1];
 SP=SP+1;
-[SP]=BP;
-
-
-[entry+12]=SP%512;
-[entry+14]=PTBR;
-[entry+15]=PTLR;
-
-i=(currentpid+1)%16;
-
-while (i<16) do
-    if(([PROCESS_TABLE + i*16 + 4]==READY)||([PROCESS_TABLE + i*16 + 4]==CREATED))then
-	newpid=i;
-    	break;
-	endif;
-     i=i+1;
+[SP] = BP;
+alias CurProcessTable R1;
+CurProcessTable = PROCESS_TABLE+CurId*16;
+[CurProcessTable+15] = PTLR;
+[CurProcessTable+14] = PTBR;
+[CurProcessTable+12] = SP%512;
+alias NewId R2;
+NewId=CurId+1;
+while(NewId<16) do
+CurProcessTable = PROCESS_TABLE+NewId*16+4;
+if([CurProcessTable]==READY || [CurProcessTable]==CREATED) then
+break;
+else
+NewId=NewId+1;
+endif;
 endwhile;
-if(i==16) then
-newpid=0;
+if(NewId==16) then
+NewId=0;
 endif;
+CurProcessTable = PROCESS_TABLE+NewId*16;
+SP=[CurProcessTable+11]*512+[CurProcessTable+12];
+PTBR=[CurProcessTable+14];
+PTLR=[CurProcessTable+15];
+[SYSTEM_STATUS_TABLE+1]=NewId;
 
+if([CurProcessTable+4]==CREATED) then
+SP=[CurProcessTable+13];
+BP=[[CurProcessTable+11]*512];
 
-alias new_process_table R8;
-new_process_table = PROCESS_TABLE + newpid * 16;
-
-alias ksp R6;
-alias uap R7;
-
-
-uap=[new_process_table+11];
-ksp=[new_process_table+12];
-
-SP=uap*512+ksp;
-PTBR=[new_process_table+14];
-PTLR=[new_process_table+15];
-
-[SYSTEM_STATUS_TABLE+1]=newpid;
-if([new_process_table+4]==CREATED)then
-	[new_process_table+4]=RUNNING;
-	[new_process_table+9]=0;
-	SP=[new_process_table+13];
-	ireturn;
+[CurProcessTable+4] = RUNNING;
+[CurProcessTable+9]=0;
+ireturn;
 endif;
-
-[new_process_table+4]=RUNNING;	
+[CurProcessTable+4] = RUNNING;
 BP=[SP];
 SP=SP-1;
 return;

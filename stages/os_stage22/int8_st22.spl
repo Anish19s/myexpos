@@ -1,0 +1,129 @@
+
+[PROCESS_TABLE+16*[SYSTEM_STATUS_TABLE+1]+9]=8;
+[PROCESS_TABLE+16*[SYSTEM_STATUS_TABLE+1]+13]=SP;
+SP=[PROCESS_TABLE+16*[SYSTEM_STATUS_TABLE+1]+11]*512-1;
+R1=1;
+call MOD_1;
+alias newpid R2;
+newpid=R0;
+alias pid R3;
+R3 = [SYSTEM_STATUS_TABLE+1];
+alias userSP R1;
+userSP=[PROCESS_TABLE+16*pid+13];
+
+if(newpid!=-1)then
+	if([PTBR+4]==-1)then
+	multipush(R1,R2,R3);
+	R1=1;
+	call MOD_2;
+	multipop(R1,R2,R3);
+	
+	[PTBR+4]=R0;
+	[PTBR+5]="1110";
+	
+	
+	multipush(R1,R2,R3);
+	R1=1;
+	call MOD_2;
+	multipop(R1,R2,R3);
+	
+	[PTBR+6]=R0;
+	[PTBR+7]="1110";
+endif;
+
+multipush(R1,R2,R3,R4);
+R1=1;
+call MOD_2;
+multipop(R1,R2,R3,R4);
+[PAGE_TABLE_BASE+20*newpid+16]=R0;
+[PAGE_TABLE_BASE+20*newpid+17]="0110";
+
+multipush(R1,R2,R3,R4);
+R1=1;
+call MOD_2;
+multipop(R1,R2,R3,R4);
+[PAGE_TABLE_BASE+20*newpid+18]=R0;
+[PAGE_TABLE_BASE+20*newpid+19]="0110";
+
+multipush(R1,R2,R3,R4);
+R1=1;
+call MOD_2;
+multipop(R1,R2,R3,R4);
+[PROCESS_TABLE+16*newpid+11]=R0;
+[R0*512]=BP;
+
+//process table of child
+[PROCESS_TABLE+16*newpid+3]=[PROCESS_TABLE+16*pid+3];
+[PROCESS_TABLE+16*newpid+6]=[PROCESS_TABLE+16*pid+6];
+[PROCESS_TABLE+16*newpid+10]=[PROCESS_TABLE+16*pid+10];
+[PROCESS_TABLE+16*newpid+7]=[PROCESS_TABLE+16*pid+7];
+[PROCESS_TABLE+16*newpid+13]=[PROCESS_TABLE+16*pid+13];
+[PROCESS_TABLE+16*newpid+9]=0;
+[PROCESS_TABLE+16*newpid+0]=0;
+[PROCESS_TABLE+16*newpid+12]=0;
+[PROCESS_TABLE+16*newpid+2]=pid;
+[PROCESS_TABLE+16*newpid+4]=CREATED;
+
+alias childperproc R4;
+R4=[PROCESS_TABLE+16*newpid+11]*512+496;
+alias parentproc R5;
+R5=[PROCESS_TABLE+16*pid+11]*512+496;
+R6=0;
+while(R6<16)do
+	[childperproc+R6]=[parentproc+R6];
+	[childperproc+R6+1]=[parentproc+R6+1];
+
+	if([parentproc+R6]==1)then
+		R10=[parentproc+R6+1];
+		[SEMAPHORE_TABLE+R10*4+1]=[SEMAPHORE_TABLE+R10*4+1]+1;
+	endif;
+	R6=R6+2;
+endwhile;
+
+//disk map table
+R6=0;
+while(R6<10)do
+[DISK_MAP_TABLE+10*newpid+R6]=[DISK_MAP_TABLE+10*pid+R6];
+R6=R6+1;
+endwhile;
+//page table
+R6=0;
+while(R6<16)do		
+	[PAGE_TABLE_BASE+20*newpid+R6]=[PAGE_TABLE_BASE+20*pid+R6];
+	[PAGE_TABLE_BASE+20*newpid+R6+1]=[PAGE_TABLE_BASE+20*pid+R6+1];
+	if([PAGE_TABLE_BASE+20*newpid+R6]!=-1)then
+		[MEMORY_FREE_LIST+[PAGE_TABLE_BASE+20*newpid+R6]]=[MEMORY_FREE_LIST+[PAGE_TABLE_BASE+20*newpid+R6]]+1;
+	endif;
+	R6=R6+2;
+endwhile;
+//stack
+R4=[PAGE_TABLE_BASE+20*newpid+16]*512;
+R5=[PAGE_TABLE_BASE+20*pid+16]*512;
+R6=0;
+while(R6<512)do
+	[R4]=[R5];
+	R4=R4+1;
+	R5=R5+1;
+	R6=R6+1;
+endwhile;
+R4=[PAGE_TABLE_BASE+20*newpid+18]*512;
+R5=[PAGE_TABLE_BASE+20*pid+18]*512;
+R6=0;
+while(R6<512)do
+	[R4]=[R5];
+	R4=R4+1;
+	R5=R5+1;
+	R6=R6+1;
+endwhile;
+//return values for child and parent
+[[PTBR+2*(userSP-1)/512]*512+((userSP-1)%512)]=newpid;
+[[PAGE_TABLE_BASE+20*newpid+2*(userSP-1)/512]*512+((userSP-1)%512)]=0;
+else
+	[[PTBR+2*(userSP-1)/512]*512+((userSP-1)%512)]=-1;
+endif;
+//reset
+[PROCESS_TABLE+16*pid+9]=0;
+SP=userSP;
+
+breakpoint;
+ireturn;
